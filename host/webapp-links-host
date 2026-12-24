@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Native messaging host for the Web App Links Chrome extension
+(~/src/webapp-links).
+  {"url": ...}                 open the URL as a new web app window
+  {"show": class, "launch": u} show the web app window of that class (webapp-show),
+                               or launch the web app at u if it isn't open"""
+import json, os, re, struct, subprocess, sys
+
+header = sys.stdin.buffer.read(4)
+if len(header) < 4:
+    sys.exit(0)
+msg = json.loads(sys.stdin.buffer.read(struct.unpack("=I", header)[0]))
+
+def https(u):
+    return isinstance(u, str) and u.startswith("https://")
+
+if "show" in msg:
+    cls, url = msg.get("show"), msg.get("launch")
+    ok = isinstance(cls, str) and re.fullmatch(r"[\w.\-]+", cls) is not None and https(url)
+    cmd = [os.path.expanduser("~/.local/bin/webapp-show"), cls, "--", "omarchy-launch-webapp", url] if ok else None
+else:
+    url = msg.get("url", "")
+    ok = https(url)
+    cmd = ["omarchy-launch-webapp", url] if ok else None
+
+if ok:
+    try:
+        env = {**os.environ, "PATH": os.environ.get("PATH", "") + ":/usr/share/omarchy/bin:/usr/local/bin:/usr/bin"}
+        subprocess.Popen(cmd, env=env, start_new_session=True,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError:
+        ok = False
+
+try:
+    import time
+    log = os.path.expanduser("~/.cache/webapp-links.log")
+    with open(log, "a") as f:
+        f.write(f"{time.strftime('%F %T')} {json.dumps(msg)} ok={ok} hypr={bool(os.environ.get('HYPRLAND_INSTANCE_SIGNATURE'))}\n")
+except OSError:
+    pass
+
+reply = json.dumps({"ok": ok}).encode()
+sys.stdout.buffer.write(struct.pack("=I", len(reply)) + reply)
+sys.stdout.buffer.flush()

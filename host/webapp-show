@@ -1,0 +1,16 @@
+#!/bin/bash
+# Usage: webapp-show <window-class> -- <launch command...>
+# Bring a web app hidden by close-or-hide back to the current workspace, focus
+# it if it's already visible, or launch it.
+class=$1; shift
+[[ ${1:-} == "--" ]] && shift
+win=$(hyprctl clients -j | jq -c --arg c "$class" '[.[] | select((.class // "" | ascii_downcase) == ($c | ascii_downcase))][0] // empty')
+if [[ -z $win ]]; then
+  exec setsid "$@"
+fi
+addr=$(jq -r '.address' <<<"$win")
+if [[ $(jq -r '.workspace.name' <<<"$win") == special:* ]]; then
+  ws=$(hyprctl activeworkspace -j | jq -r '.id')
+  hyprctl dispatch "hl.dsp.window.move({ workspace = \"$ws\", follow = true, window = \"address:$addr\" })" >/dev/null
+fi
+hyprctl dispatch "hl.dsp.focus({ window = \"address:$addr\" })" >/dev/null

@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Web App Links",
+  "version": "1.2",
+  "description": "Links opened in a new tab or window from a web app window open as another web app window instead of in Chrome",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAlmBz4IJp5kdioHzr3WsC0mr5bycC8qehMpyhy7WUEH62C+RQvwKIsKidvKonUzgDFhjuhf6rTmE/IOoUgAfkDLzg1qoFSVyEmLnilmRCt+PkBPtuPVx1LymoUcAG9XtQQfK2fqNrW92ErqEtHR7WfZ0JhBxJwPsRNFrBvjI3EVYEZeTjzvQqUIR44/hPTmVdYNdnVhrr/qMsgN6ni1hwKdaaf+u51ojsj5AQFwkvw8N/VF0rvmq2xQWt9xoJpxbhUeeDbuTXHWKaMtKL0N98A9qYapPf3JnnvjqvsCOpFsZB4gc36ACLpgu4y1MRJ40uQBy5EdXyWqkB6r5j8IFcZQIDAQAB",
+  "permissions": ["tabs", "webNavigation", "nativeMessaging"],
+  "background": {"service_worker": "background.js"}
+}

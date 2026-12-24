@@ -1,0 +1,5 @@
+# The extension's private key and packed builds, if it is ever packed
+*.pem
+*.crx
+*.zip
+*.log

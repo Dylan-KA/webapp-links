@@ -1,0 +1,6 @@
+{
+  "NotificationsAllowedForUrls": [
+    "https://mail.google.com",
+    "https://www.icloud.com"
+  ]
+}

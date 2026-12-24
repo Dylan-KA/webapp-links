@@ -1,0 +1,7 @@
+{
+  "name": "local.webapp_links",
+  "description": "Open links as web app windows",
+  "path": "/home/YOUR_USER/.local/bin/webapp-links-host",
+  "type": "stdio",
+  "allowed_origins": ["chrome-extension://bkiofmighmebppojhfonpnlahippdfie/"]
+}
